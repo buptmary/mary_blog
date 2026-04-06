@@ -3,6 +3,8 @@ import { Geist } from "next/font/google";
 import ThemeProvider from "@/components/ThemeProvider";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import SearchButton from "@/components/SearchButton";
+import { getAllPosts } from "@/lib/posts";
 import "./globals.css";
 
 const geist = Geist({
@@ -13,10 +15,21 @@ const geist = Geist({
 export const metadata: Metadata = {
   title: {
     default: "Mary's Blog",
-    // %s 会被子页面的标题替换，比如 "TypeScript 入门 | Mary's Blog"
     template: "%s | Mary's Blog",
   },
   description: "Agent 开发工程师的技术博客，主写 Agent 开发，顺带记录 TypeScript / Next.js 学习过程。",
+  openGraph: {
+    title: "Mary's Blog",
+    description: "Agent 开发工程师的技术博客",
+    siteName: "Mary's Blog",
+    locale: "zh_CN",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Mary's Blog",
+    description: "Agent 开发工程师的技术博客",
+  },
 };
 
 // TS 知识点：children 的类型是 React.ReactNode
@@ -25,6 +38,8 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const posts = getAllPosts();
+
   return (
     <html lang="zh-CN" suppressHydrationWarning>
       <body
@@ -34,6 +49,7 @@ export default function RootLayout({
           <Header />
           <main className="flex-1">{children}</main>
           <Footer />
+          <SearchButton posts={posts} />
         </ThemeProvider>
       </body>
     </html>

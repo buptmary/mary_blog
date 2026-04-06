@@ -15,7 +15,7 @@ Next.js 13+ 引入了 App Router，这是目前推荐的开发方式。本文介
 
 App Router 基于 `app/` 目录，**文件路径就是 URL 路径**：
 
-```
+```txt
 app/
   page.tsx              → /
   about/

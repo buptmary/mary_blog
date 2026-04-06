@@ -11,7 +11,6 @@ interface NavItem {
 }
 
 const navItems: NavItem[] = [
-  { href: "/", label: "首页" },
   { href: "/posts", label: "文章" },
   { href: "/series", label: "系列" },
   { href: "/tags", label: "标签" },
@@ -23,18 +22,20 @@ export default function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-gray-200 bg-white/80 backdrop-blur-sm dark:border-gray-700 dark:bg-gray-900/80">
-      <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-4">
-        {/* Logo */}
+    <header className="sticky top-0 z-50 border-b border-gray-100 bg-white/90 backdrop-blur-md dark:border-gray-800 dark:bg-gray-900/90">
+      <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-3">
         <Link
           href="/"
-          className="text-xl font-bold text-gray-900 transition-colors hover:text-blue-600 dark:text-white dark:hover:text-blue-400"
+          className="flex items-center gap-2 text-lg font-bold text-gray-900 transition-colors hover:text-blue-600 dark:text-white dark:hover:text-blue-400"
         >
-          Mary&apos;s Blog
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 text-xs font-bold text-white">
+            M
+          </span>
+          <span className="hidden sm:inline">Mary&apos;s Blog</span>
         </Link>
 
-        {/* 桌面端导航 */}
-        <nav className="hidden items-center gap-6 sm:flex">
+        {/* 桌面导航 */}
+        <nav className="hidden items-center gap-1 sm:flex">
           {navItems.map((item) => {
             const isActive =
               item.href === "/"
@@ -44,21 +45,32 @@ export default function Header() {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`text-sm font-medium transition-colors ${
+                className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
                   isActive
-                    ? "text-blue-600 dark:text-blue-400"
-                    : "text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
+                    ? "bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400"
+                    : "text-gray-600 hover:bg-gray-50 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
                 }`}
               >
                 {item.label}
               </Link>
             );
           })}
-          <ThemeToggle />
+          <button
+            onClick={() => window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", metaKey: true }))}
+            className="flex items-center gap-2 rounded-lg border border-gray-200 px-2.5 py-1 text-xs text-gray-400 transition-colors hover:border-gray-300 hover:text-gray-600 dark:border-gray-700 dark:hover:border-gray-600 dark:hover:text-gray-300"
+          >
+            <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+            </svg>
+            <kbd className="font-mono text-[10px]">⌘K</kbd>
+          </button>
+          <div className="border-l border-gray-200 pl-2 dark:border-gray-700">
+            <ThemeToggle />
+          </div>
         </nav>
 
-        {/* 移动端：暗色切换 + 汉堡按钮 */}
-        <div className="flex items-center gap-2 sm:hidden">
+        {/* 移动端 */}
+        <div className="flex items-center gap-1 sm:hidden">
           <ThemeToggle />
           <button
             onClick={() => setMobileOpen(!mobileOpen)}
@@ -78,9 +90,8 @@ export default function Header() {
         </div>
       </div>
 
-      {/* 移动端展开菜单 */}
       {mobileOpen && (
-        <nav className="border-t border-gray-200 px-4 pb-4 sm:hidden dark:border-gray-700">
+        <nav className="border-t border-gray-100 px-4 py-2 sm:hidden dark:border-gray-800">
           {navItems.map((item) => {
             const isActive =
               item.href === "/"
@@ -91,10 +102,10 @@ export default function Header() {
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
-                className={`block py-2.5 text-sm font-medium transition-colors ${
+                className={`block rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
                   isActive
-                    ? "text-blue-600 dark:text-blue-400"
-                    : "text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
+                    ? "bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400"
+                    : "text-gray-600 hover:bg-gray-50 dark:text-gray-400 dark:hover:bg-gray-800"
                 }`}
               >
                 {item.label}

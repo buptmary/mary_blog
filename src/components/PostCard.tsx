@@ -1,12 +1,10 @@
 import Link from "next/link";
 import type { PostMeta } from "@/lib/posts";
 
-// TS 知识点：Props 类型直接用已有的 interface，不重复定义
 interface PostCardProps {
   post: PostMeta;
 }
 
-// 把日期字符串格式化为中文日期（纯工具函数，便于复用）
 function formatDate(dateStr: string): string {
   return new Date(dateStr).toLocaleDateString("zh-CN", {
     year: "numeric",
@@ -17,50 +15,49 @@ function formatDate(dateStr: string): string {
 
 export default function PostCard({ post }: PostCardProps) {
   return (
-    // article 本身不是链接，内部分开放置可点击区域
-    <article className="group rounded-xl border border-gray-200 p-6 transition-all hover:border-blue-300 hover:shadow-md dark:border-gray-700 dark:hover:border-blue-600">
-      {/* 系列标签和 tag 标签：独立的链接，不嵌套在文章链接内 */}
-      {(post.series || post.tags.length > 0) && (
-        <div className="mb-3 flex flex-wrap items-center gap-2">
-          {post.series && (
-            <Link
-              href={`/series/${encodeURIComponent(post.series)}`}
-              className="inline-flex items-center gap-1 rounded-md bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-600 hover:bg-indigo-100 dark:bg-indigo-900/30 dark:text-indigo-400 dark:hover:bg-indigo-900/50"
-            >
-              <span>系列</span>
-              <span className="font-semibold">{post.series}</span>
-              {post.seriesOrder && (
-                <span className="text-indigo-400 dark:text-indigo-500">
-                  #{post.seriesOrder}
-                </span>
-              )}
-            </Link>
-          )}
-          {post.tags.map((tag) => (
-            <span
-              key={tag}
-              className="rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-medium text-blue-600 dark:bg-blue-900/30 dark:text-blue-400"
-            >
-              {tag}
-            </span>
-          ))}
-        </div>
-      )}
+    <article className="group relative">
+      {/* 左边时间线装饰 */}
+      <div className="absolute -left-[21px] top-[22px] hidden h-2.5 w-2.5 rounded-full border-2 border-blue-500 bg-white group-hover:bg-blue-500 dark:border-blue-400 dark:bg-gray-900 dark:group-hover:bg-blue-400 md:block" />
 
-      {/* 文章主体：标题、摘要、日期整体可点击跳转 */}
       <Link href={`/posts/${post.slug}`} className="block">
-        <h2 className="mb-2 text-xl font-semibold text-gray-900 transition-colors group-hover:text-blue-600 dark:text-white dark:group-hover:text-blue-400">
-          {post.title}
-        </h2>
-        <p className="mb-4 line-clamp-2 text-gray-600 dark:text-gray-400">
-          {post.excerpt}
-        </p>
-        <time
-          dateTime={post.date}
-          className="text-sm text-gray-400 dark:text-gray-500"
-        >
-          {formatDate(post.date)}
-        </time>
+        <div className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-gray-200 hover:shadow-md dark:border-gray-800 dark:bg-gray-800/50 dark:hover:border-gray-700 dark:hover:shadow-lg">
+          {/* 日期 */}
+          <div className="flex items-center gap-1.5 text-xs font-medium text-gray-400 dark:text-gray-500">
+            <time dateTime={post.date}>{formatDate(post.date)}</time>
+            <span>·</span>
+            <span>{post.readingTime} 分钟</span>
+          </div>
+
+          {/* 标题 */}
+          <h2 className="mt-1.5 text-lg font-semibold text-gray-900 transition-colors group-hover:text-blue-600 dark:text-white dark:group-hover:text-blue-400">
+            {post.title}
+          </h2>
+
+          {/* 摘要 */}
+          <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-gray-500 dark:text-gray-400">
+            {post.excerpt}
+          </p>
+
+          {/* 标签 */}
+          <div className="mt-3 flex flex-wrap items-center gap-1.5">
+            {post.series && (
+              <span className="inline-flex items-center gap-1 rounded-md bg-indigo-50 px-2 py-0.5 text-[11px] font-medium text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400">
+                {post.series}
+                {post.seriesOrder && (
+                  <span className="text-indigo-400 dark:text-indigo-500">#{post.seriesOrder}</span>
+                )}
+              </span>
+            )}
+            {post.tags.map((tag) => (
+              <span
+                key={tag}
+                className="rounded-md bg-gray-100 px-2 py-0.5 text-[11px] font-medium text-gray-500 dark:bg-gray-700 dark:text-gray-400"
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
+        </div>
       </Link>
     </article>
   );

@@ -1,23 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getPostBySlug, getAllSlugs } from "@/lib/posts";
+import { getPostBySlug, getAllSlugs, getPostsBySeries } from "@/lib/posts";
+import ArticleContent from "@/components/ArticleContent";
+import TableOfContents from "@/components/TableOfContents";
+import ReadingProgress from "@/components/ReadingProgress";
 
-// TS 知识点：Next.js 动态路由页面的 Props 类型
-// params 是 Promise，需要 await 才能拿到值（Next.js 15+）
 interface PageProps {
   params: Promise<{ slug: string }>;
 }
 
-// 静态生成：告诉 Next.js 构建时要预生成哪些页面
-// 这样每篇文章都会提前生成为静态 HTML，访问速度极快
 export async function generateStaticParams() {
   const slugs = getAllSlugs();
-  // 返回格式：[{ slug: "hello-world" }, { slug: "typescript-basics" }, ...]
   return slugs.map((slug) => ({ slug }));
 }
 
-// 动态生成 SEO 元数据
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   try {
@@ -25,6 +22,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     return {
       title: post.title,
       description: post.excerpt,
+      openGraph: {
+        title: post.title,
+        description: post.excerpt,
+        type: "article",
+        publishedTime: post.date,
+        tags: post.tags,
+      },
     };
   } catch {
     return { title: "文章不存在" };
@@ -46,58 +50,88 @@ export default async function PostPage({ params }: PageProps) {
   try {
     post = await getPostBySlug(slug);
   } catch {
-    // 文章不存在时，触发 404 页面
     notFound();
   }
 
+  const seriesPosts = post.series ? getPostsBySeries(post.series) : [];
+
   return (
     <div className="mx-auto max-w-3xl px-4 py-12">
-      {/* 返回按钮 */}
+      <ReadingProgress />
+      {/* 返回 */}
       <Link
         href="/posts"
-        className="mb-8 inline-flex items-center gap-1 text-sm text-gray-500 transition-colors hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
+        className="mb-10 inline-flex items-center gap-1 text-sm text-gray-400 transition-colors hover:text-gray-700 dark:text-gray-500 dark:hover:text-gray-300"
       >
-        ← 返回文章列表
+        ← 文章列表
       </Link>
 
-      {/* 文章头部信息 */}
-      <header className="mb-8">
-        {/* 标签 */}
-        {post.tags.length > 0 && (
-          <div className="mb-4 flex flex-wrap gap-2">
-            {post.tags.map((tag) => (
-              <Link
-                key={tag}
-                href={`/tags/${encodeURIComponent(tag)}`}
-                className="rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-medium text-blue-600 hover:bg-blue-100 dark:bg-blue-900/30 dark:text-blue-400 dark:hover:bg-blue-900/50"
-              >
-                {tag}
-              </Link>
-            ))}
-          </div>
-        )}
+      {/* 文章头部 */}
+      <header className="mb-10">
+        <div className="mb-3 flex flex-wrap items-center gap-2 text-sm text-gray-400 dark:text-gray-500">
+          <time dateTime={post.date}>
+            {formatDate(post.date)}
+          </time>
+          <span>·</span>
+          <span>{post.readingTime} 分钟阅读</span>
+          {post.tags.map((tag) => (
+            <Link
+              key={tag}
+              href={`/tags/${encodeURIComponent(tag)}`}
+              className="rounded-md bg-gray-100 px-2 py-0.5 text-[11px] font-medium text-gray-500 transition-colors hover:text-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:text-gray-200"
+            >
+              {tag}
+            </Link>
+          ))}
+        </div>
 
-        <h1 className="mb-3 text-4xl font-bold leading-tight text-gray-900 dark:text-white">
+        <h1 className="text-3xl font-bold leading-tight tracking-tight text-gray-900 sm:text-4xl dark:text-white">
           {post.title}
         </h1>
 
-        <time
-          dateTime={post.date}
-          className="text-sm text-gray-400 dark:text-gray-500"
-        >
-          {formatDate(post.date)}
-        </time>
+        <p className="mt-3 text-base text-gray-500 dark:text-gray-400">
+          {post.excerpt}
+        </p>
       </header>
 
-      {/* 分割线 */}
-      <hr className="mb-8 border-gray-200 dark:border-gray-700" />
+      {/* 系列导航 */}
+      {post.series && seriesPosts.length > 1 && (
+        <div className="mb-10 rounded-xl border border-indigo-100 bg-indigo-50/50 p-4 dark:border-indigo-500/20 dark:bg-indigo-500/5">
+          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-indigo-600 dark:text-indigo-400">
+            {post.series}
+          </p>
+          <ol className="space-y-1">
+            {seriesPosts.map((p) => (
+              <li key={p.slug}>
+                {p.slug === slug ? (
+                  <span className="flex items-center gap-2 text-sm font-medium text-indigo-700 dark:text-indigo-300">
+                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-indigo-600 text-[10px] font-bold text-white dark:bg-indigo-500">
+                      {p.seriesOrder}
+                    </span>
+                    {p.title}
+                  </span>
+                ) : (
+                  <Link
+                    href={`/posts/${p.slug}`}
+                    className="flex items-center gap-2 text-sm text-gray-500 transition-colors hover:text-indigo-600 dark:text-gray-400 dark:hover:text-indigo-400"
+                  >
+                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gray-200 text-[10px] font-bold text-gray-500 dark:bg-gray-700 dark:text-gray-400">
+                      {p.seriesOrder}
+                    </span>
+                    {p.title}
+                  </Link>
+                )}
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
 
-      {/* 文章正文：dangerouslySetInnerHTML 渲染 HTML 字符串 */}
-      {/* 注意：只在内容来源可信时这样做（这里是自己的 Markdown 文件） */}
-      <div
-        className="prose"
-        dangerouslySetInnerHTML={{ __html: post.contentHtml }}
-      />
+      {/* 目录 */}
+      <TableOfContents html={post.contentHtml} />
+
+      {/* 正文 */}
+      <ArticleContent html={post.contentHtml} />
     </div>
   );
 }

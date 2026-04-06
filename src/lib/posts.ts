@@ -11,14 +11,15 @@ import rehypeStringify from "rehype-stringify";
 // TS 知识点：用 interface 定义数据的"形状"（类型）
 // 每篇文章的元数据（文件头部的 frontmatter）
 export interface PostMeta {
-  slug: string;       // 文章的唯一标识，来自文件名
+  slug: string;
   title: string;
   date: string;
   excerpt: string;
   tags: string[];
-  coverImage?: string; // ? 表示可选字段
-  series?: string;     // 所属系列名称
-  seriesOrder?: number; // 在系列中的顺序
+  coverImage?: string;
+  series?: string;
+  seriesOrder?: number;
+  readingTime: number; // 预估阅读分钟数
 }
 
 // 完整文章 = 元数据 + HTML 正文内容
@@ -42,7 +43,12 @@ export function getAllPosts(): PostMeta[] {
       const fileContents = fs.readFileSync(fullPath, "utf8");
 
       // gray-matter 解析 frontmatter（文件顶部的 --- 块）
-      const { data } = matter(fileContents);
+      const { data, content } = matter(fileContents);
+
+      // 中文按 300 字/分钟，英文按 200 词/分钟
+      const cjkChars = (content.match(/[\u4e00-\u9fff]/g) ?? []).length;
+      const words = content.replace(/[\u4e00-\u9fff]/g, "").split(/\s+/).filter(Boolean).length;
+      const readingTime = Math.max(1, Math.round(cjkChars / 300 + words / 200));
 
       return {
         slug,
@@ -53,6 +59,7 @@ export function getAllPosts(): PostMeta[] {
         coverImage: data.coverImage as string | undefined,
         series: data.series as string | undefined,
         seriesOrder: data.seriesOrder as number | undefined,
+        readingTime,
       };
     });
 
@@ -72,12 +79,17 @@ export async function getPostBySlug(slug: string): Promise<Post> {
     .use(remarkGfm)
     .use(remarkRehype)
     .use(rehypeShiki, {
-      themes: { light: "github-light", dark: "github-dark" },
+      themes: { light: "github-dark", dark: "github-dark" },
+      addLanguageClass: true,
     })
     .use(rehypeStringify)
     .process(content);
 
   const contentHtml = processedContent.toString();
+
+  const cjkChars = (content.match(/[\u4e00-\u9fff]/g) ?? []).length;
+  const words = content.replace(/[\u4e00-\u9fff]/g, "").split(/\s+/).filter(Boolean).length;
+  const readingTime = Math.max(1, Math.round(cjkChars / 300 + words / 200));
 
   return {
     slug,
@@ -88,6 +100,7 @@ export async function getPostBySlug(slug: string): Promise<Post> {
     coverImage: data.coverImage as string | undefined,
     series: data.series as string | undefined,
     seriesOrder: data.seriesOrder as number | undefined,
+    readingTime,
     contentHtml,
   };
 }
