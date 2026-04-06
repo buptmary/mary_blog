@@ -9,6 +9,10 @@ import "./globals.css";
 
 const geist = Geist({
   subsets: ["latin"],
+  // 无法访问 Google Fonts 时回退到系统字体
+  fallback: ["ui-sans-serif", "system-ui", "sans-serif"],
+  display: "swap",
+  preload: false,
 });
 
 // Next.js 的 Metadata API：自动生成 <head> 里的 SEO 标签
