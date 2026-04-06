@@ -2,6 +2,15 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+.cursor-blink {
+  animation: blink 0.8s step-start infinite;
+}
+
 /* ===== 文章正文排版 ===== */
 .prose {
   @apply text-gray-700 dark:text-gray-300;

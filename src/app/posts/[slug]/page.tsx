@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getPostBySlug, getAllSlugs, getPostsBySeries } from "@/lib/posts";
+import { getPostBySlug, getAllSlugs, getPostsBySeries, getAdjacentPosts } from "@/lib/posts";
 import ArticleContent from "@/components/ArticleContent";
 import TableOfContents from "@/components/TableOfContents";
 import ReadingProgress from "@/components/ReadingProgress";
@@ -54,16 +54,20 @@ export default async function PostPage({ params }: PageProps) {
   }
 
   const seriesPosts = post.series ? getPostsBySeries(post.series) : [];
+  const { prev, next } = getAdjacentPosts(slug);
+
+  // 系列内上一篇/下一篇
+  const currentSeriesIndex = seriesPosts.findIndex((p) => p.slug === slug);
+  const seriesPrev = currentSeriesIndex > 0 ? seriesPosts[currentSeriesIndex - 1] : null;
+  const seriesNext = currentSeriesIndex < seriesPosts.length - 1 ? seriesPosts[currentSeriesIndex + 1] : null;
 
   return (
     <>
       <ReadingProgress />
 
-      {/* 外层容器：宽屏时扩展为双栏布局 */}
       <div className="mx-auto max-w-6xl px-4 py-12">
         <div className="flex gap-12">
 
-          {/* 主内容区：始终保持正文最大宽度 */}
           <article className="min-w-0 flex-1">
             {/* 返回 */}
             <Link
@@ -79,6 +83,8 @@ export default async function PostPage({ params }: PageProps) {
                 <time dateTime={post.date}>{formatDate(post.date)}</time>
                 <span>·</span>
                 <span>{post.readingTime} 分钟阅读</span>
+                <span>·</span>
+                <span>约 {post.wordCount.toLocaleString()} 字</span>
                 {post.tags.map((tag) => (
                   <Link
                     key={tag}
@@ -129,14 +135,69 @@ export default async function PostPage({ params }: PageProps) {
                     </li>
                   ))}
                 </ol>
+
+                {/* 系列内上一篇/下一篇 */}
+                {(seriesPrev || seriesNext) && (
+                  <div className="mt-3 flex gap-2 border-t border-indigo-100 pt-3 dark:border-indigo-500/20">
+                    {seriesPrev && (
+                      <Link
+                        href={`/posts/${seriesPrev.slug}`}
+                        className="flex-1 rounded-lg bg-indigo-100/60 px-3 py-2 text-xs text-indigo-700 transition-colors hover:bg-indigo-100 dark:bg-indigo-500/10 dark:text-indigo-300 dark:hover:bg-indigo-500/20"
+                      >
+                        <span className="block text-[10px] text-indigo-400 dark:text-indigo-500">上一篇</span>
+                        <span className="line-clamp-1 font-medium">← {seriesPrev.title}</span>
+                      </Link>
+                    )}
+                    {seriesNext && (
+                      <Link
+                        href={`/posts/${seriesNext.slug}`}
+                        className="flex-1 rounded-lg bg-indigo-100/60 px-3 py-2 text-right text-xs text-indigo-700 transition-colors hover:bg-indigo-100 dark:bg-indigo-500/10 dark:text-indigo-300 dark:hover:bg-indigo-500/20"
+                      >
+                        <span className="block text-[10px] text-indigo-400 dark:text-indigo-500">下一篇</span>
+                        <span className="line-clamp-1 font-medium">{seriesNext.title} →</span>
+                      </Link>
+                    )}
+                  </div>
+                )}
               </div>
             )}
 
             {/* 正文 */}
             <ArticleContent html={post.contentHtml} />
+
+            {/* 文章底部：全局上一篇/下一篇 */}
+            {(prev || next) && (
+              <nav className="mt-16 border-t border-gray-100 pt-8 dark:border-gray-800">
+                <div className="grid grid-cols-2 gap-4">
+                  {prev ? (
+                    <Link
+                      href={`/posts/${prev.slug}`}
+                      className="group rounded-xl border border-gray-200 p-4 transition-all hover:border-gray-300 hover:shadow-sm dark:border-gray-800 dark:hover:border-gray-700"
+                    >
+                      <span className="mb-1 block text-xs text-gray-400 dark:text-gray-500">← 上一篇</span>
+                      <span className="line-clamp-2 text-sm font-medium text-gray-700 group-hover:text-blue-600 dark:text-gray-300 dark:group-hover:text-blue-400">
+                        {prev.title}
+                      </span>
+                    </Link>
+                  ) : <div />}
+
+                  {next ? (
+                    <Link
+                      href={`/posts/${next.slug}`}
+                      className="group rounded-xl border border-gray-200 p-4 text-right transition-all hover:border-gray-300 hover:shadow-sm dark:border-gray-800 dark:hover:border-gray-700"
+                    >
+                      <span className="mb-1 block text-xs text-gray-400 dark:text-gray-500">下一篇 →</span>
+                      <span className="line-clamp-2 text-sm font-medium text-gray-700 group-hover:text-blue-600 dark:text-gray-300 dark:group-hover:text-blue-400">
+                        {next.title}
+                      </span>
+                    </Link>
+                  ) : <div />}
+                </div>
+              </nav>
+            )}
           </article>
 
-          {/* 侧栏目录：只在宽屏显示，sticky 吸顶 */}
+          {/* 侧栏目录 */}
           <aside className="hidden w-56 shrink-0 xl:block">
             <div className="sticky top-24">
               <TableOfContents html={post.contentHtml} />

@@ -17,86 +17,6 @@ function formatDate(dateStr: string, short = false): string {
   );
 }
 
-// ─── 方案 A：首焦大卡片 + 网格 ───────────────────────────────────────────────
-function VariantA({ posts, allCount, series }: Props) {
-  const [featured, ...rest] = posts;
-  return (
-    <div className="mx-auto max-w-4xl px-4 py-16">
-      {/* Hero 文字 */}
-      <div className="mb-10">
-        <h1 className="text-4xl font-extrabold tracking-tight text-gray-900 dark:text-white">
-          Mary&apos;s Blog
-        </h1>
-        <p className="mt-3 text-base text-gray-500 dark:text-gray-400">
-          Agent 开发 · TypeScript · Next.js
-        </p>
-      </div>
-
-      {/* 首焦大卡片 */}
-      {featured && (
-        <Link href={`/posts/${featured.slug}`} className="group mb-10 block">
-          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-blue-600 via-indigo-600 to-violet-700 p-8 transition-transform duration-300 group-hover:-translate-y-1 group-hover:shadow-2xl group-hover:shadow-indigo-500/30">
-            <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxwYXRoIGQ9Ik0zNiAxOGMwLTkuOTQtOC4wNi0xOC0xOC0xOFYwaDQydjQySDE4QzI3Ljk0IDQyIDM2IDMzLjk0IDM2IDI0djZoLTZ2LTEyaDZ2MTJ6IiBmaWxsPSJ3aGl0ZSIgZmlsbC1vcGFjaXR5PSIuMDMiLz48L2c+PC9zdmc+')] opacity-50" />
-            <div className="relative">
-              {featured.series && (
-                <span className="mb-3 inline-block rounded-full bg-white/20 px-3 py-1 text-xs font-medium text-white/90">
-                  {featured.series} #{featured.seriesOrder}
-                </span>
-              )}
-              <h2 className="text-2xl font-bold text-white leading-snug">
-                {featured.title}
-              </h2>
-              <p className="mt-3 text-sm text-white/70 line-clamp-2">
-                {featured.excerpt}
-              </p>
-              <div className="mt-5 flex items-center gap-3 text-xs text-white/60">
-                <time>{formatDate(featured.date)}</time>
-                <span>·</span>
-                <span>{featured.readingTime} 分钟阅读</span>
-                {featured.tags.slice(0, 2).map(tag => (
-                  <span key={tag} className="rounded-full bg-white/15 px-2 py-0.5">{tag}</span>
-                ))}
-              </div>
-            </div>
-          </div>
-        </Link>
-      )}
-
-      {/* 网格 */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        {rest.map((post) => (
-          <Link key={post.slug} href={`/posts/${post.slug}`}
-            className="group rounded-xl border border-gray-200 p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-gray-300 hover:shadow-md dark:border-gray-800 dark:hover:border-gray-700 dark:hover:shadow-gray-900/50"
-          >
-            <time className="text-xs text-gray-400 dark:text-gray-500">{formatDate(post.date)}</time>
-            <h3 className="mt-2 font-semibold text-gray-900 group-hover:text-blue-600 dark:text-white dark:group-hover:text-blue-400 transition-colors line-clamp-2">
-              {post.title}
-            </h3>
-            <p className="mt-1.5 text-sm text-gray-500 dark:text-gray-400 line-clamp-2">{post.excerpt}</p>
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              {post.tags.slice(0, 3).map(tag => (
-                <span key={tag} className="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-500 dark:bg-gray-800 dark:text-gray-400">
-                  {tag}
-                </span>
-              ))}
-            </div>
-          </Link>
-        ))}
-      </div>
-
-      {allCount > posts.length && (
-        <div className="mt-8 text-center">
-          <Link href="/posts"
-            className="inline-flex items-center gap-1 rounded-lg border border-gray-200 px-5 py-2 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
-          >
-            查看全部 {allCount} 篇文章 →
-          </Link>
-        </div>
-      )}
-    </div>
-  );
-}
-
 // ─── 方案 B：渐变 Hero + 卡片列表 ────────────────────────────────────────────
 function VariantB({ posts, allCount, series }: Props) {
   return (
@@ -216,7 +136,7 @@ function VariantC({ posts, allCount }: Props) {
           <p className="mt-4 text-xs text-gray-400 dark:text-gray-600">$ date</p>
           <p className="mt-1 text-sm text-gray-700 dark:text-gray-300">{now}</p>
 
-          <p className="mt-4 text-xs text-gray-400 dark:text-gray-600">$ <span className="animate-pulse">▌</span></p>
+          <p className="mt-4 text-xs text-gray-400 dark:text-gray-600">$ <span className="cursor-blink">▌</span></p>
         </div>
       </section>
 
@@ -259,20 +179,19 @@ function VariantC({ posts, allCount }: Props) {
 
 // ─── 切换器 ──────────────────────────────────────────────────────────────────
 const VARIANTS = [
-  { id: "A", label: "首焦", title: "方案 A：首焦大图 + 网格" },
   { id: "B", label: "渐变", title: "方案 B：渐变 Hero + 卡片" },
   { id: "C", label: "终端", title: "方案 C：终端开发者风" },
 ] as const;
 
-type VariantId = "A" | "B" | "C";
+type VariantId = "B" | "C";
 
 export default function HomeVariants(props: Props) {
-  const [active, setActive] = useState<VariantId>("A");
+  const [active, setActive] = useState<VariantId>("B");
 
   // 从 localStorage 恢复上次选择
   useEffect(() => {
     const saved = localStorage.getItem("home-variant") as VariantId | null;
-    if (saved && ["A", "B", "C"].includes(saved)) setActive(saved);
+    if (saved && ["B", "C"].includes(saved)) setActive(saved);
   }, []);
 
   const handleSwitch = (id: VariantId) => {
@@ -282,7 +201,6 @@ export default function HomeVariants(props: Props) {
 
   return (
     <>
-      {active === "A" && <VariantA {...props} />}
       {active === "B" && <VariantB {...props} />}
       {active === "C" && <VariantC {...props} />}
 

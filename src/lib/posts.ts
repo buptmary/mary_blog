@@ -19,7 +19,8 @@ export interface PostMeta {
   coverImage?: string;
   series?: string;
   seriesOrder?: number;
-  readingTime: number; // 预估阅读分钟数
+  readingTime: number;
+  wordCount: number;
 }
 
 // 完整文章 = 元数据 + HTML 正文内容
@@ -45,9 +46,9 @@ export function getAllPosts(): PostMeta[] {
       // gray-matter 解析 frontmatter（文件顶部的 --- 块）
       const { data, content } = matter(fileContents);
 
-      // 中文按 300 字/分钟，英文按 200 词/分钟
       const cjkChars = (content.match(/[\u4e00-\u9fff]/g) ?? []).length;
       const words = content.replace(/[\u4e00-\u9fff]/g, "").split(/\s+/).filter(Boolean).length;
+      const wordCount = cjkChars + words;
       const readingTime = Math.max(1, Math.round(cjkChars / 300 + words / 200));
 
       return {
@@ -60,6 +61,7 @@ export function getAllPosts(): PostMeta[] {
         series: data.series as string | undefined,
         seriesOrder: data.seriesOrder as number | undefined,
         readingTime,
+        wordCount,
       };
     });
 
@@ -89,6 +91,7 @@ export async function getPostBySlug(slug: string): Promise<Post> {
 
   const cjkChars = (content.match(/[\u4e00-\u9fff]/g) ?? []).length;
   const words = content.replace(/[\u4e00-\u9fff]/g, "").split(/\s+/).filter(Boolean).length;
+  const wordCount = cjkChars + words;
   const readingTime = Math.max(1, Math.round(cjkChars / 300 + words / 200));
 
   return {
@@ -101,6 +104,7 @@ export async function getPostBySlug(slug: string): Promise<Post> {
     series: data.series as string | undefined,
     seriesOrder: data.seriesOrder as number | undefined,
     readingTime,
+    wordCount,
     contentHtml,
   };
 }
@@ -134,4 +138,15 @@ export function getPostsBySeries(series: string): PostMeta[] {
   return getAllPosts()
     .filter((post) => post.series === series)
     .sort((a, b) => (a.seriesOrder ?? 0) - (b.seriesOrder ?? 0));
+}
+
+// 获取相邻文章（按日期排序，prev = 更旧，next = 更新）
+export function getAdjacentPosts(slug: string): { prev: PostMeta | null; next: PostMeta | null } {
+  const posts = getAllPosts(); // 已按日期降序
+  const index = posts.findIndex((p) => p.slug === slug);
+  if (index === -1) return { prev: null, next: null };
+  return {
+    next: posts[index - 1] ?? null, // 更新的文章
+    prev: posts[index + 1] ?? null, // 更旧的文章
+  };
 }
