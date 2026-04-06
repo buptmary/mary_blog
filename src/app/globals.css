@@ -1,0 +1,90 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* shiki 双主题切换：亮色模式显示 light 主题，暗色显示 dark 主题 */
+html:not(.dark) .shiki,
+html:not(.dark) .shiki span {
+  color: var(--shiki-light) !important;
+  background-color: var(--shiki-light-bg) !important;
+}
+html.dark .shiki,
+html.dark .shiki span {
+  color: var(--shiki-dark) !important;
+  background-color: var(--shiki-dark-bg) !important;
+}
+
+/* 文章正文的 Markdown 渲染样式 */
+.prose {
+  @apply text-gray-800 dark:text-gray-200;
+}
+
+.prose h1 {
+  @apply mb-4 mt-8 text-3xl font-bold text-gray-900 dark:text-white;
+}
+
+.prose h2 {
+  @apply mb-3 mt-8 text-2xl font-semibold text-gray-900 dark:text-white;
+}
+
+.prose h3 {
+  @apply mb-2 mt-6 text-xl font-semibold text-gray-900 dark:text-white;
+}
+
+.prose p {
+  @apply mb-4 leading-7;
+}
+
+.prose a {
+  @apply text-blue-600 underline hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300;
+}
+
+.prose ul {
+  @apply mb-4 list-disc pl-6;
+}
+
+.prose ol {
+  @apply mb-4 list-decimal pl-6;
+}
+
+.prose li {
+  @apply mb-1 leading-7;
+}
+
+.prose blockquote {
+  @apply my-4 border-l-4 border-blue-400 pl-4 italic text-gray-600 dark:text-gray-400;
+}
+
+.prose pre {
+  @apply my-4 overflow-x-auto rounded-lg p-4 text-sm;
+}
+
+.prose code {
+  @apply rounded bg-gray-100 px-1.5 py-0.5 text-sm font-mono text-gray-800 dark:bg-gray-700 dark:text-gray-200;
+}
+
+.prose pre code {
+  @apply bg-transparent p-0;
+  color: inherit;
+}
+
+.prose table {
+  @apply my-4 w-full border-collapse text-sm;
+}
+
+.prose th {
+  @apply border border-gray-300 bg-gray-100 px-4 py-2 text-left font-semibold dark:border-gray-600 dark:bg-gray-700;
+}
+
+.prose td {
+  @apply border border-gray-300 px-4 py-2 dark:border-gray-600;
+}
+
+.prose hr {
+  @apply my-8 border-gray-200 dark:border-gray-700;
+}
+
+/* 任务列表（- [ ] 和 - [x]） */
+.prose input[type="checkbox"] {
+  @apply mr-2;
+}
