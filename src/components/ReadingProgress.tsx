@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 
 export default function ReadingProgress() {
   const [progress, setProgress] = useState(0);
+  const [hovered, setHovered] = useState(false);
 
   useEffect(() => {
     const update = () => {
@@ -17,33 +18,32 @@ export default function ReadingProgress() {
 
   if (progress < 5) return null;
 
-  // SVG 圆形进度：半径 18，周长 ≈ 113
-  const radius = 18;
+  const radius = 22;
   const circumference = 2 * Math.PI * radius;
   const strokeDashoffset = circumference - (progress / 100) * circumference;
 
   return (
     <button
       onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
       aria-label="回到顶部"
-      className="fixed bottom-8 right-8 z-50 flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-md transition-transform hover:scale-110 dark:bg-gray-800 dark:shadow-gray-900"
+      className="fixed bottom-8 right-8 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-white shadow-md transition-transform hover:scale-110 dark:bg-gray-800 dark:shadow-gray-900"
     >
       {/* 圆形进度环 */}
-      <svg className="absolute inset-0 -rotate-90" width="44" height="44" viewBox="0 0 44 44">
-        {/* 背景圆 */}
+      <svg className="absolute inset-0 -rotate-90" width="56" height="56" viewBox="0 0 56 56">
         <circle
-          cx="22" cy="22" r={radius}
+          cx="28" cy="28" r={radius}
           fill="none"
           stroke="currentColor"
-          strokeWidth="2.5"
+          strokeWidth="3"
           className="text-gray-200 dark:text-gray-700"
         />
-        {/* 进度圆 */}
         <circle
-          cx="22" cy="22" r={radius}
+          cx="28" cy="28" r={radius}
           fill="none"
           stroke="currentColor"
-          strokeWidth="2.5"
+          strokeWidth="3"
           strokeLinecap="round"
           strokeDasharray={circumference}
           strokeDashoffset={strokeDashoffset}
@@ -51,10 +51,22 @@ export default function ReadingProgress() {
         />
       </svg>
 
-      {/* 向上箭头 */}
-      <svg className="relative h-4 w-4 text-gray-500 dark:text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 15.75l7.5-7.5 7.5 7.5" />
-      </svg>
+      {/* 中心内容：hover 时显示箭头，否则显示百分比 */}
+      <span className="relative flex h-full w-full items-center justify-center">
+        {hovered ? (
+          <svg
+            className="h-5 w-5 text-blue-500"
+            fill="none" viewBox="0 0 24 24"
+            stroke="currentColor" strokeWidth={2.5}
+          >
+            <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 15.75l7.5-7.5 7.5 7.5" />
+          </svg>
+        ) : (
+          <span className="text-xs font-semibold tabular-nums text-gray-600 dark:text-gray-300">
+            {Math.round(progress)}%
+          </span>
+        )}
+      </span>
     </button>
   );
 }
