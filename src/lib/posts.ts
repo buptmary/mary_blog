@@ -4,7 +4,9 @@ import matter from "gray-matter";
 import { unified } from "unified";
 import remarkParse from "remark-parse";
 import remarkGfm from "remark-gfm";
+import remarkMath from "remark-math";
 import remarkRehype from "remark-rehype";
+import rehypeKatex from "rehype-katex";
 import rehypeShiki from "@shikijs/rehype";
 import rehypeStringify from "rehype-stringify";
 
@@ -79,7 +81,9 @@ export async function getPostBySlug(slug: string): Promise<Post> {
   const processedContent = await unified()
     .use(remarkParse)
     .use(remarkGfm)
+    .use(remarkMath)
     .use(remarkRehype)
+    .use(rehypeKatex)
     .use(rehypeShiki, {
       themes: { light: "github-dark", dark: "github-dark" },
       addLanguageClass: true,

@@ -54,6 +54,7 @@ export default function ArticleContent({ html }: { html: string }) {
       if (pre.parentElement?.classList.contains("code-block")) return;
 
       const lang = detectLanguage(pre);
+      if (lang === "mermaid") return;
       const displayLang = LANG_LABELS[lang] ?? lang;
 
       // 外层容器
@@ -116,6 +117,76 @@ export default function ArticleContent({ html }: { html: string }) {
         const pre = wrapper.querySelector("pre");
         if (pre) wrapper.parentNode?.insertBefore(pre, wrapper);
         wrapper.remove();
+      });
+    };
+  }, [html]);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+    const root = container;
+
+    let cancelled = false;
+    const renderedBlocks: HTMLElement[] = [];
+
+    async function renderMermaid() {
+      const mermaidBlocks = Array.from(
+        root.querySelectorAll("pre > code.language-mermaid")
+      );
+
+      if (mermaidBlocks.length === 0) return;
+
+      const mermaidModule = await import("mermaid");
+      const mermaid = mermaidModule.default;
+
+      mermaid.initialize({
+        startOnLoad: false,
+        securityLevel: "strict",
+        theme: "neutral",
+        fontFamily: "inherit",
+      });
+
+      for (const [index, code] of mermaidBlocks.entries()) {
+        if (cancelled) return;
+
+        const pre = code.parentElement;
+        if (!(pre instanceof HTMLPreElement)) continue;
+
+        const source = code.textContent?.trim();
+        if (!source) continue;
+
+        const wrapper = document.createElement("div");
+        wrapper.className =
+          "mermaid-block my-6 overflow-x-auto rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-900";
+
+        const targetId = `mermaid-${index}-${Math.random().toString(36).slice(2, 10)}`;
+
+        try {
+          const { svg } = await mermaid.render(targetId, source);
+          if (cancelled) return;
+
+          wrapper.innerHTML = svg;
+          pre.parentNode?.insertBefore(wrapper, pre);
+          pre.style.display = "none";
+          renderedBlocks.push(pre);
+          renderedBlocks.push(wrapper);
+        } catch (error) {
+          console.error("Failed to render Mermaid diagram", error);
+        }
+      }
+    }
+
+    void renderMermaid();
+
+    return () => {
+      cancelled = true;
+      renderedBlocks.forEach((node) => {
+        if (node instanceof HTMLPreElement) {
+          node.style.display = "";
+          return;
+        }
+
+        node.remove();
       });
     };
   }, [html]);

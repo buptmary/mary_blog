@@ -5,6 +5,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import SearchButton from "@/components/SearchButton";
 import { getAllPosts } from "@/lib/posts";
+import "katex/dist/katex.min.css";
 import "./globals.css";
 
 const geist = Geist({
