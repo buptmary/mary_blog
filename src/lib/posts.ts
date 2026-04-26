@@ -33,6 +33,23 @@ export interface Post extends PostMeta {
 // posts 目录的绝对路径
 const postsDirectory = path.join(process.cwd(), "posts");
 
+function normalizeMathDelimiters(markdown: string): string {
+  const fencedSegments = markdown.split(/(```[\s\S]*?```)/g);
+
+  return fencedSegments
+    .map((segment) => {
+      if (segment.startsWith("```")) return segment;
+
+      return segment
+        .replace(/\\\[((?:.|\n)*?)\\\]/g, (_, expr: string) => {
+          const trimmed = expr.trim();
+          return `$$\n${trimmed}\n$$`;
+        })
+        .replace(/\\\((.+?)\\\)/g, (_, expr: string) => `$${expr}$`);
+    })
+    .join("");
+}
+
 // 读取所有文章的元数据，按日期降序排列
 export function getAllPosts(): PostMeta[] {
   const fileNames = fs.readdirSync(postsDirectory);
@@ -77,6 +94,7 @@ export async function getPostBySlug(slug: string): Promise<Post> {
   const fileContents = fs.readFileSync(fullPath, "utf8");
 
   const { data, content } = matter(fileContents);
+  const normalizedContent = normalizeMathDelimiters(content);
 
   const processedContent = await unified()
     .use(remarkParse)
@@ -89,7 +107,7 @@ export async function getPostBySlug(slug: string): Promise<Post> {
       addLanguageClass: true,
     })
     .use(rehypeStringify)
-    .process(content);
+    .process(normalizedContent);
 
   const contentHtml = processedContent.toString();
 
