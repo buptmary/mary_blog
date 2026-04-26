@@ -36,6 +36,10 @@ yarn-error.log*
 # vercel
 .vercel
 
+# runtime content
+/runtime-posts/*
+!/runtime-posts/.gitkeep
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

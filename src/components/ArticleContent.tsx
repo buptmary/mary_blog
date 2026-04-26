@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 function detectLanguage(pre: HTMLPreElement): string {
   const code = pre.querySelector("code");
@@ -42,6 +42,7 @@ const LANG_LABELS: Record<string, string> = {
 
 export default function ArticleContent({ html }: { html: string }) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const [mermaidPreview, setMermaidPreview] = useState<string | null>(null);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -128,6 +129,7 @@ export default function ArticleContent({ html }: { html: string }) {
 
     let cancelled = false;
     const renderedBlocks: HTMLElement[] = [];
+    const cleanupListeners: Array<() => void> = [];
 
     async function renderMermaid() {
       const mermaidBlocks = Array.from(
@@ -157,7 +159,12 @@ export default function ArticleContent({ html }: { html: string }) {
 
         const wrapper = document.createElement("div");
         wrapper.className =
-          "mermaid-block my-6 overflow-x-auto rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-900";
+          "mermaid-block group relative my-6 cursor-zoom-in overflow-x-auto rounded-2xl border border-gray-200 bg-white p-4 shadow-sm transition hover:border-blue-300 dark:border-gray-700 dark:bg-gray-900 dark:hover:border-blue-600";
+
+        const hint = document.createElement("div");
+        hint.className =
+          "pointer-events-none absolute right-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-medium text-gray-500 shadow-sm ring-1 ring-gray-200 transition group-hover:text-blue-600 dark:bg-gray-900/90 dark:text-gray-400 dark:ring-gray-700 dark:group-hover:text-blue-300";
+        hint.textContent = "点击放大";
 
         const targetId = `mermaid-${index}-${Math.random().toString(36).slice(2, 10)}`;
 
@@ -166,6 +173,10 @@ export default function ArticleContent({ html }: { html: string }) {
           if (cancelled) return;
 
           wrapper.innerHTML = svg;
+          wrapper.appendChild(hint);
+          const handlePreview = () => setMermaidPreview(svg);
+          wrapper.addEventListener("click", handlePreview);
+          cleanupListeners.push(() => wrapper.removeEventListener("click", handlePreview));
           pre.parentNode?.insertBefore(wrapper, pre);
           pre.style.display = "none";
           renderedBlocks.push(pre);
@@ -180,6 +191,7 @@ export default function ArticleContent({ html }: { html: string }) {
 
     return () => {
       cancelled = true;
+      cleanupListeners.forEach((cleanup) => cleanup());
       renderedBlocks.forEach((node) => {
         if (node instanceof HTMLPreElement) {
           node.style.display = "";
@@ -192,10 +204,38 @@ export default function ArticleContent({ html }: { html: string }) {
   }, [html]);
 
   return (
-    <div
-      ref={containerRef}
-      className="prose"
-      dangerouslySetInnerHTML={{ __html: html }}
-    />
+    <>
+      <div
+        ref={containerRef}
+        className="prose"
+        dangerouslySetInnerHTML={{ __html: html }}
+      />
+
+      {mermaidPreview && (
+        <div
+          className="fixed inset-0 z-[90] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+          onClick={() => setMermaidPreview(null)}
+        >
+          <div
+            className="relative max-h-[90vh] w-full max-w-7xl overflow-auto rounded-3xl border border-white/10 bg-white p-4 shadow-2xl dark:bg-gray-950"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setMermaidPreview(null)}
+              className="sticky right-0 top-0 z-10 ml-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-gray-900 text-white shadow-lg transition hover:bg-black"
+              aria-label="关闭大图预览"
+            >
+              ×
+            </button>
+
+            <div
+              className="mermaid-preview mx-auto min-w-max"
+              dangerouslySetInnerHTML={{ __html: mermaidPreview }}
+            />
+          </div>
+        </div>
+      )}
+    </>
   );
 }

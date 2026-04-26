@@ -14,6 +14,7 @@ const navItems: NavItem[] = [
   { href: "/posts", label: "文章" },
   { href: "/series", label: "系列" },
   { href: "/tags", label: "标签" },
+  { href: "/publish", label: "发布" },
   { href: "/about", label: "关于" },
 ];
 

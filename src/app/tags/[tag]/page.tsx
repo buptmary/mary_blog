@@ -7,11 +7,6 @@ interface PageProps {
   params: Promise<{ tag: string }>;
 }
 
-export async function generateStaticParams() {
-  const tags = getAllTags();
-  return tags.map((tag) => ({ tag: encodeURIComponent(tag) }));
-}
-
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { tag } = await params;
   const decodedTag = decodeURIComponent(tag);
